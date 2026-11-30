@@ -1,0 +1,7 @@
+# Versions used to produce the published results (Python 3.13.5, Windows 11).
+# The minimum supported versions are listed in pyproject.toml.
+numpy==2.4.4
+scipy==1.17.1
+matplotlib==3.11.1
+PyYAML==6.0.3
+pytest==9.1.1

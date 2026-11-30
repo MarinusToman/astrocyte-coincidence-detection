@@ -1,0 +1,14 @@
+The numeric source data in source_data/ and the archived simulation results
+are licensed under the Creative Commons Attribution 4.0 International
+licence (CC BY 4.0).
+
+Copyright (c) 2026 Marinus Toman, Bronac Flanagan, Mark Dallas, John Joseph Wade, Jim Harkin and Liam McDaid
+
+You are free to share and adapt the data for any purpose, provided you give
+appropriate credit, provide a link to the licence and indicate if changes
+were made. Please cite the article listed in CITATION.cff.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code in this repository is licensed separately under the MIT licence
+(see LICENSE).

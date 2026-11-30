@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the article below."
+title: "astrosim: a biophysical model of coincidence detection by astrocytic branch calcium signalling"
+type: software
+authors:
+  - family-names: Toman
+    given-names: Marinus
+  - family-names: Flanagan
+    given-names: Bronac
+  - family-names: Dallas
+    given-names: Mark
+  - family-names: Wade
+    given-names: "John Joseph"
+  - family-names: Harkin
+    given-names: Jim
+  - family-names: McDaid
+    given-names: Liam
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/MarinusToman/astrocyte-coincidence-detection"
+keywords:
+  - astrocyte
+  - calcium signalling
+  - coincidence detection
+  - computational model
+preferred-citation:
+  type: article
+  title: "A Biophysical Model Predicts Coincidence Detection by Astrocytic Branch Calcium Signalling"
+  authors:
+    - family-names: Toman
+      given-names: Marinus
+    - family-names: Flanagan
+      given-names: Bronac
+    - family-names: Dallas
+      given-names: Mark
+    - family-names: Wade
+      given-names: "John Joseph"
+    - family-names: Harkin
+      given-names: Jim
+    - family-names: McDaid
+      given-names: Liam
+  journal: "Frontiers in Cellular Neuroscience"
+  year: 2026

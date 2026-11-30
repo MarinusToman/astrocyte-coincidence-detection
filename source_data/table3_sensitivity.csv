@@ -1,0 +1,6 @@
+parameter,key,delta_nM_minus20,percent_change_minus20,delta_nM_plus20,percent_change_plus20,baseline_delta_nM
+Glutamate spillover fraction,ip3.branch_glu_spillover_frac,255.129,-28.9326,436.741,21.6561,358.996
+ER volume ratio (c1),cicr.c1,366.15,1.99266,351.911,-1.97343,358.996
+Leaflet length,leaflet.length,358.959,-0.010373,359.029,0.00914862,358.996
+Leaflet Ca2+ diffusion coefficient,leaflet.D_Ca,359.02,0.00657922,358.972,-0.00656042,358.996
+Leaflet IP3 diffusion coefficient,leaflet.D_IP3,359.013,0.0047047,358.989,-0.00196391,358.996

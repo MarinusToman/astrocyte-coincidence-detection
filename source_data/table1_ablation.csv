@@ -1,0 +1,5 @@
+condition,baseline_nM,peak_nM,delta_nM,percent_of_full_delta,max_loop_gain_per_s,cicr
+Full model,99.9854,458.981,358.996,100,0.899168,yes
+No leaflet-to-branch IP3 diffusion,99.9854,459.316,359.33,100.093,0.900106,yes
+No leaflet-to-branch Ca2+ exchange,99.9858,459.1,359.114,100.033,0.899251,yes
+No direct glutamate spillover,99.9844,100.22,0.235755,0.0656706,-2.44421,no

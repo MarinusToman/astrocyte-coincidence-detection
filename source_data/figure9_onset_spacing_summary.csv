@@ -1,0 +1,4 @@
+spacing_s,peak_delta_mean_nM,peak_delta_ci95_nM,latency_from_mean_onset_mean_s,latency_from_mean_onset_ci95_s
+0.5,33.5751,1.3688,2.07289,0.590614
+1,13.8528,0.331926,0.455587,1.75514
+2,6.95466,0.275067,3.01179,2.15142

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments (any folder)
+.venv/
+venv/
+env/
+pyvenv.cfg
+
+# Simulation output (archived separately; see README)
+results*/
+quick_test/
+smoke*/
+verify/
+archive/
+cicr_flux*/
+*.npz
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
