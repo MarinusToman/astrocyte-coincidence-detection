@@ -62,4 +62,4 @@ before any input.
   only for the time-step convergence sets.
 - **Configuration record.** Every result is saved with its full
   configuration, resolved parameter set and code commit.
-  EAAT uptake source was applied per integration step; now a rate (300 M s⁻¹ per mM glutamate, as in Table S7). Identical at Δt = 10 µs; removes the 1/Δt scaling of cradle Na⁺ loading at finer steps, which caused the failure at 1 µs.
+- **EAAT** uptake source was applied per integration step; now a rate (300 M s⁻¹ per mM glutamate, as in Table S7). Identical at Δt = 10 µs; removes the 1/Δt scaling of cradle Na⁺ loading at finer steps, which caused the failure at 1 µs.
