@@ -79,7 +79,7 @@ class PscParams:
     V_ast: float = -0.081       # V, astrocyte membrane potential
     vol: float = 8.2467e-18     # L
     sa: float = 1.1437e-13      # m^2
-    eaat_J0: float = 3e-3       # M per spike
+    eaat_Jmax: float = 300.0    # M/s per mM glutamate (Table S7).
     eaat_tau: float = 5e-3      # s
     ncx_Imax: float = 1.0       # A/m^2
     ncx_gamma: float = 0.35     # NCX energy partition
