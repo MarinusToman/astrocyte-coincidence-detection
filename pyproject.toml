@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "astrosim"
-version = "1.0.0"
+version = "1.0.1"
 description = "Biophysical model of coincidence detection by astrocytic branch calcium signalling"
 readme = "README.md"
 requires-python = ">=3.10"
