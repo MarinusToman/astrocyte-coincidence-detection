@@ -1,4 +1,4 @@
-cff-version: 1.2.0
+cff-version: 1.0.1
 message: "If you use this software or data, please cite the article below."
 title: "astrosim: a biophysical model of coincidence detection by astrocytic branch calcium signalling"
 type: software
