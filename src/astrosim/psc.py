@@ -37,9 +37,8 @@ def psc_step(
     GluRel = Glu * 1e3  # mM
 
     # EAAT
-    J0 = psc.eaat_J0
     tau = psc.eaat_tau
-    J_new = J + dt * (((J0 * GluRel) * (1.0 / dt)) - (J / tau))
+    J_new = J + dt * ((psc.eaat_Jmax * GluRel) - (J / tau))
     IEAAT = -J_new * ((ecs.vol_ecs * c.Z_NA * c.F) / psc.sa)
     INa_eaat = IEAAT
     IK_eaat = -IEAAT * (1.0 / 3.0)
