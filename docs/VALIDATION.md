@@ -24,15 +24,20 @@ part of this repository.
 The baseline condition run on Windows 11 (Python 3.13.5, NumPy 2.4.4) and
 on Linux (Python 3.13, NumPy 2.5.3) gives identical branch Ca2+ and IP3
 traces to six decimal places in nM. `python scripts/reproduce.py --verify`
-repeats this check against `source_data/figure4_ER_comparison.csv`.
+repeats this check for the branch and cradle traces against
+`source_data/figure4_ER_comparison.csv` and
+`source_data/figure3_leaflet_traces.csv`.
 
 ## Numerical checks
 
 - **Time step.** `results_dtconv` and `results_dtconv_sub`
-  (`source_data/dt_convergence.csv`): runs at 10 us and 5 us agree for
-  conditions with and without CICR. At 1 us the postsynaptic Na+/Ca2+
-  exchanger sub-model becomes unstable; this does not involve the ER
-  dynamics.
+  (`source_data/dt_convergence.csv`): four conditions, three with CICR and
+  one without, at 10, 5 and 1 us. The table gives the branch and cradle
+  peaks at each step and their change relative to 10 us. Before version
+  1.0.1 the 1 us runs failed because the EAAT uptake term scaled with 1/dt
+  (see `MODEL_CHANGES.md`).
+- **EAAT uptake.** A unit test checks that a single glutamate pulse gives
+  the same integrated EAAT flux at 10 us and 1 us.
 - **Integrator.** `python scripts/check_adaptive_solver.py` compares
   forward Euler at 10 us with LSODA on the isolated ER-CICR system. The
   peaks agree to within 0.0003%.

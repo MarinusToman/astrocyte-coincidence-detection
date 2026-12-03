@@ -134,7 +134,7 @@ def test_latency_is_averaged_over_all_runs():
 def test_condition_set_sizes():
     sizes = {name: len(builder("corrected")) for name, (builder, _) in CONDITION_SETS.items()}
     assert sizes == {"main": 17, "ablation": 4, "sensitivity": 10, "dt_convergence": 9,
-                     "dt_convergence_sub": 2, "seed_ensemble": 270, "boundary_ensemble": 180,
+                     "dt_convergence_sub": 3, "seed_ensemble": 270, "boundary_ensemble": 180,
                      "leaflet_width": 2}
     assert len(all_conditions("as_coded")) == 17
 

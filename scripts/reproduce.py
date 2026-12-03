@@ -16,8 +16,9 @@ Modes:
         few minutes. The output is not scientific.
 
     python scripts/reproduce.py --verify
-        Re-run the 10 s baseline condition (about 10 minutes) and compare it
-        with source_data/figure4_ER_comparison.csv.
+        Re-run the 10 s baseline condition (about 10 minutes) and compare the
+        branch and cradle traces with source_data/figure4_ER_comparison.csv
+        and source_data/figure3_leaflet_traces.csv.
 """
 from __future__ import annotations
 
@@ -45,20 +46,27 @@ def verify(source_data: Path, data_root: Path):
     from astrosim.io import save_result
     from astrosim.model import run_simulation
 
-    ref_path = source_data / "figure4_ER_comparison.csv"
-    if not ref_path.exists():
-        sys.exit(f"{ref_path} not found")
+    branch_path = source_data / "figure4_ER_comparison.csv"
+    cradle_path = source_data / "figure3_leaflet_traces.csv"
+    for p in (branch_path, cradle_path):
+        if not p.exists():
+            sys.exit(f"{p} not found")
     print(f"Running {BASELINE_NAME} (10 s simulated, about 10 minutes)...", flush=True)
     cfg = all_conditions()[BASELINE_NAME]
     res = run_simulation(cfg)
     save_result(res, cfg, data_root / "verify")
-    ref = np.genfromtxt(ref_path, delimiter=",", names=True)
-    col = f"Ca_branch_{BASELINE_NAME}_nM"
-    diff = np.max(np.abs(res.Ca_ast * 1e9 - ref[col]))
-    print(f"Peak branch Ca2+: {res.Ca_ast.max() * 1e9:.3f} nM (reference {ref[col].max():.3f} nM)")
-    print(f"Largest difference along the trace: {diff:.2e} nM")
-    print("PASS" if diff < TOLERANCE_NM else f"FAIL: differs from the reference by more than {TOLERANCE_NM} nM")
-    if diff >= TOLERANCE_NM:
+
+    branch_ref = np.genfromtxt(branch_path, delimiter=",", names=True)[f"Ca_branch_{BASELINE_NAME}_nM"]
+    cradle_ref = np.loadtxt(cradle_path, delimiter=",", skiprows=1)[:, 1:].T
+    checks = [("branch", res.Ca_ast * 1e9, branch_ref), ("cradle", res.Ca_i * 1e9, cradle_ref)]
+    worst = 0.0
+    for label, new, ref in checks:
+        diff = np.abs(new - ref)
+        worst = max(worst, float(diff.max()))
+        print(f"{label} Ca2+: peak {new.max():.3f} nM (reference {ref.max():.3f} nM), "
+              f"largest difference {diff.max():.2e} nM, largest relative difference {np.max(diff / np.abs(ref)):.2e}")
+    print("PASS" if worst < TOLERANCE_NM else f"FAIL: differs from the reference by more than {TOLERANCE_NM} nM")
+    if worst >= TOLERANCE_NM:
         sys.exit(1)
 
 

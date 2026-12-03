@@ -64,8 +64,9 @@ them. It tests the pipeline; the numbers are not scientific output.
 python scripts/reproduce.py --verify  # about 10 minutes
 ```
 
-`--verify` re-runs the 10 s baseline condition and compares the branch Ca2+
-trace with `source_data/figure4_ER_comparison.csv`.
+`--verify` re-runs the 10 s baseline condition and compares the branch and
+cradle Ca2+ traces with `source_data/figure4_ER_comparison.csv` and
+`source_data/figure3_leaflet_traces.csv`.
 
 ## Reproduce the tables and figures
 
@@ -96,6 +97,7 @@ builds the tables and figures. Individual sets can be run with
 ```powershell
 python scripts/run_simulations.py --set main --workers 6
 python scripts/run_simulations.py --set seed_ensemble --workers 6 --skip-existing
+python scripts/run_simulations.py --set dt_convergence dt_convergence_sub --workers 12
 ```
 
 `--skip-existing` resumes an interrupted run. Sets: `main`, `ablation`,
@@ -114,7 +116,7 @@ step. Runs are independent and run in parallel, one per worker.
 | sensitivity | 10 | 10 s | 1.7 |
 | leaflet_width | 2 | 10 s | 0.3 |
 | dt_convergence | 9 | 10 s at 10, 5 and 1 us | 7 |
-| dt_convergence_sub | 2 | 10 s at 10 and 5 us | 0.5 |
+| dt_convergence_sub | 3 | 10 s at 10, 5 and 1 us | 2.2 |
 | seed_ensemble | 270 | 25 s | 113 |
 | boundary_ensemble | 180 | 15 s | 45 |
 

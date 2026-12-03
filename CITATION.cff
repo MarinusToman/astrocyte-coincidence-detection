@@ -1,4 +1,4 @@
-cff-version: 1.0.1
+cff-version: 1.2.0
 message: "If you use this software or data, please cite the article below."
 title: "astrosim: a biophysical model of coincidence detection by astrocytic branch calcium signalling"
 type: software
@@ -15,7 +15,7 @@ authors:
     given-names: Jim
   - family-names: McDaid
     given-names: Liam
-version: 1.0.0
+version: 1.0.1
 license: MIT
 repository-code: "https://github.com/MarinusToman/astrocyte-coincidence-detection"
 keywords:

@@ -6,7 +6,7 @@ Each function returns {name: Config}. The condition sets are:
     ablation            4   (Table 1, Figure 10)
     sensitivity         10  (Table 3, Figure 11)
     dt_convergence      9   (time-step check, three conditions x three dt)
-    dt_convergence_sub  2   (time-step check, sub-threshold condition)
+    dt_convergence_sub  3   (time-step check, sub-threshold condition)
     seed_ensemble       270 (Table 2, Figures 8 and 9)
     boundary_ensemble   180 (Table 2b)
     leaflet_width       2   (100 nm leaflet check, Section 3.5)
@@ -120,9 +120,9 @@ def ablation_conditions(variant: str = "corrected") -> Dict[str, Config]:
 DT_CONVERGENCE_REPS = ("freq_5hz", BASELINE_NAME, "freq_40hz")
 DT_CONVERGENCE_VALUES = (1e-5, 5e-6, 1e-6)
 
-# A condition without CICR, at the standard step and a step twice as fine.
+# A condition without CICR, at the same three step sizes.
 DT_CONVERGENCE_SUB_REP = "duration_0.5s"
-DT_CONVERGENCE_SUB_VALUES = (1e-5, 5e-6)
+DT_CONVERGENCE_SUB_VALUES = DT_CONVERGENCE_VALUES
 
 
 def _dt_set(variant: str, reps, values) -> Dict[str, Config]:

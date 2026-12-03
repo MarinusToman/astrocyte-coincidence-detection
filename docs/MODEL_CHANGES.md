@@ -62,4 +62,10 @@ before any input.
   only for the time-step convergence sets.
 - **Configuration record.** Every result is saved with its full
   configuration, resolved parameter set and code commit.
-- **EAAT** uptake source was applied per integration step; now a rate (300 M s⁻¹ per mM glutamate, as in Table S7). Identical at Δt = 10 µs; removes the 1/Δt scaling of cradle Na⁺ loading at finer steps, which caused the failure at 1 µs.
+- **EAAT uptake (version 1.0.1).** The original code added the EAAT
+  source term once per time step (3e-3 M per mM glutamate), so the uptake
+  rate scaled as 1/dt. It is now a rate, 300 M/s per mM glutamate (Table
+  S7), which is the same value at dt = 10 us, so results at the standard
+  step are unchanged to rounding. At finer steps the old term overloaded
+  the cradle with Na+ and drained cleft Ca2+ through the postsynaptic NCX,
+  which caused the failure at 1 us.

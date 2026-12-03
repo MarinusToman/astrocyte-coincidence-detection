@@ -9,7 +9,7 @@ Sets (default output folder):
     ablation            4 runs    (results_ablation)
     sensitivity         10 runs   (results_sensitivity)
     dt_convergence      9 runs    (results_dtconv)
-    dt_convergence_sub  2 runs    (results_dtconv_sub)
+    dt_convergence_sub  3 runs    (results_dtconv_sub)
     seed_ensemble       270 runs  (results_seedens)
     boundary_ensemble   180 runs  (results_boundary)
     leaflet_width       2 runs    (results_leaflet_width)
@@ -17,6 +17,7 @@ Sets (default output folder):
 
 Examples:
     python scripts/run_simulations.py --set main
+    python scripts/run_simulations.py --set dt_convergence dt_convergence_sub --workers 12
     python scripts/run_simulations.py --set seed_ensemble --workers 6 --skip-existing
     python scripts/run_simulations.py --set all --quick --data-root quick_test
 """
@@ -102,7 +103,8 @@ def run_jobs(jobs, workers: int):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", required=True, choices=sorted(CONDITION_SETS) + ["all"])
+    ap.add_argument("--set", required=True, nargs="+", choices=sorted(CONDITION_SETS) + ["all"],
+                    help="one or more sets")
     ap.add_argument("--data-root", default=".", help="folder that holds the results folders (default: current folder)")
     ap.add_argument("--variant", choices=["corrected", "as_coded"], default="corrected")
     ap.add_argument("--workers", type=int, default=max(1, mp.cpu_count() // 2))
@@ -111,7 +113,7 @@ def main():
     ap.add_argument("--quick", action="store_true", help="0.3 s runs for testing the pipeline (not scientific output)")
     args = ap.parse_args()
 
-    set_names = list(CONDITION_SETS) if args.set == "all" else [args.set]
+    set_names = list(CONDITION_SETS) if "all" in args.set else args.set
     jobs = build_jobs(set_names, Path(args.data_root), args.variant, args.quick, args.only, args.skip_existing)
     results = run_jobs(jobs, args.workers)
     if any("__error__" in c for _, _, c in results):

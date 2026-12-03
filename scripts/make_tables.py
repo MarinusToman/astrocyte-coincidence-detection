@@ -138,25 +138,52 @@ def table_sensitivity(data_root: Path, out: Path):
 
 
 def table_dt(data_root: Path, out: Path):
+    """Each condition at every time step, compared with the same condition
+    at 10 us. Trace differences are taken after interpolating the finer
+    trace onto the 10 us sample times."""
+    import numpy as np
+
+    def pct(x, ref):
+        return 100 * (x - ref) / ref
+
     rows = []
     for set_name, builder in (("dt_convergence", dt_convergence_conditions),
                               ("dt_convergence_sub", dt_convergence_subthreshold_conditions)):
         d = folder(data_root, set_name)
+        ref = None
         for name, cfg in builder().items():
-            res = single(d, name)
+            res = single(d, name, TRACE_KEYS + ["Ca_i"])
             if res is None:
                 continue
-            r = res[0]
+            r, _, data = res
             rep = name[len("dtconv_"):name.rindex("_dt")]
-            rows.append(dict(condition=rep, dt_s=cfg.dt, baseline_nM=r.baseline_nm, peak_nM=r.peak_nm,
-                             delta_nM=r.delta_nm, peak_time_s=r.peak_time_s,
-                             max_loop_gain_per_s=r.max_gain_per_s, cicr="yes" if r.cicr else "no",
-                             clip_events=clip_count(d, name)))
+            t, ca = data["time"], data["Ca_ast"] * 1e9
+            stable = bool(np.all(np.isfinite(ca)) and np.all(np.isfinite(data["Ca_i"])))
+            row = dict(condition=rep, dt_s=cfg.dt, baseline_nM=r.baseline_nm, peak_branch_nM=r.peak_nm,
+                       delta_nM=r.delta_nm, peak_time_s=r.peak_time_s,
+                       peak_cradle_nM=float(np.max(data["Ca_i"]) * 1e9))
+            if ref is None or ref["condition"] != rep:
+                ref = dict(condition=rep, t=t, ca=ca, row=row)
+            fine = np.interp(ref["t"], t, ca)
+            diff = float(np.max(np.abs(fine - ref["ca"])))
+            row.update(
+                branch_peak_change_vs_10us_percent=pct(row["peak_branch_nM"], ref["row"]["peak_branch_nM"]),
+                delta_change_vs_10us_percent=pct(row["delta_nM"], ref["row"]["delta_nM"]),
+                cradle_peak_change_vs_10us_percent=pct(row["peak_cradle_nM"], ref["row"]["peak_cradle_nM"]),
+                max_abs_branch_diff_vs_10us_nM=diff,
+                max_abs_branch_diff_vs_10us_percent_of_peak=100 * diff / ref["row"]["peak_branch_nM"],
+                max_loop_gain_per_s=r.max_gain_per_s,
+                cicr=("yes" if r.cicr else "no") if stable else "unstable",
+                clip_events=clip_count(d, name),
+            )
+            rows.append(row)
     if not rows:
         return missing("dt_convergence", folder(data_root, "dt_convergence"))
     write_csv(out / "dt_convergence.csv", rows)
-    print_table("Time-step convergence", rows,
-                ["condition", "dt_s", "delta_nM", "peak_time_s", "max_loop_gain_per_s", "cicr", "clip_events"])
+    print_table("Time-step convergence (changes relative to 10 us)", rows,
+                ["condition", "dt_s", "peak_branch_nM", "delta_nM", "peak_cradle_nM",
+                 "branch_peak_change_vs_10us_percent", "cradle_peak_change_vs_10us_percent",
+                 "max_abs_branch_diff_vs_10us_nM", "cicr", "clip_events"])
 
 
 def table_single_runs(data_root: Path, out: Path):

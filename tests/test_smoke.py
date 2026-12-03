@@ -84,6 +84,35 @@ def test_step_size_convergence():
     assert np.max(np.abs(r1.Ca_ast[:n] - r2.Ca_ast[:n])) < 1e-9
 
 
+def test_eaat_uptake_is_independent_of_time_step():
+    """A 1 ms, 1 mM glutamate pulse gives the same integrated EAAT flux at
+    10 us and 1 us, and matches the analytical value Jmax * Glu * T * tau."""
+    from types import SimpleNamespace
+
+    from astrosim.params import CORRECTED
+    from astrosim.psc import psc_step
+
+    p = CORRECTED
+    one = lambda v: np.array([v])  # noqa: E731
+    leaks = SimpleNamespace(g_Ca_psc=one(0.0), g_Na_psc=one(0.0), g_K_psc=one(0.0))
+    pulse_s, total_s, glu_M = 1e-3, 50e-3, 1e-3
+
+    def integrated_flux(dt):
+        J, total = one(0.0), 0.0
+        for i in range(int(round(total_s / dt))):
+            glu = one(glu_M if i * dt < pulse_s else 0.0)
+            J = psc_step(p.psc.V_ast, glu, J, one(100e-9), one(p.ecs.Ca_e0), 100e-9,
+                         one(p.psc.Na0), one(p.ecs.Na_e0), 15e-3, one(p.psc.K0), one(p.ecs.K_e0), 130e-3,
+                         p.flags, leaks, one(160e-9), 160e-9, p.psc, p.leaflet, p.ip3, dt, p.ecs)[6]
+            total += J[0] * dt
+        return total
+
+    coarse, fine = integrated_flux(1e-5), integrated_flux(1e-6)
+    expected = p.psc.eaat_Jmax * glu_M * 1e3 * pulse_s * p.psc.eaat_tau
+    assert fine == pytest.approx(coarse, rel=0.01)
+    assert coarse == pytest.approx(expected, rel=0.01)
+
+
 def test_saved_sample_count():
     """The number of saved samples is right whether or not save_period
     divides the number of steps, and the last sample is filled."""
