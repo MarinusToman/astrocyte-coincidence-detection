@@ -8,6 +8,11 @@ Two presets are provided:
   rate a2, the leaflet Ca2+ diffusion coefficient and IP3 being held at
   rest when ER release is switched off).
 
+Both presets use the Nernst form of the branch boundary exchange (Eq. 4).
+Setting ``branch.soma_exchange = "fick"`` selects the Fickian alternative,
+used as a robustness check (conditions.main_fick_conditions and
+conditions.boundary_ensemble_fick_conditions).
+
 All other values are identical in the two presets. Units are SI unless
 stated; concentrations are in M and volumes in L.
 """
@@ -104,18 +109,26 @@ class LeafletGeometry:
 
 @dataclass(frozen=True)
 class BranchGeometry:
-    """Astrocytic branch, modelled as a cylinder with a fixed somatic boundary.
+    """Astrocytic branch, modelled as a cylinder with a fixed boundary
+    concentration at one end.
 
-    Branch-soma Ca2+ exchange is J_s = gCa_soma * (-E_Ca) * A, with E_Ca the
-    Nernst potential between Ca_soma and branch Ca2+.
+    Boundary Ca2+ exchange, selected by ``soma_exchange``:
+      "nernst": J_s = gCa_soma * (-E_Ca) * A / (z F Vol), with E_Ca the
+                Nernst potential between Ca_soma and branch Ca2+ (Eq. 4).
+      "fick":   J_s = (D_Ca / length) * (Ca_soma - Ca) * A / Vol, the same
+                form as the branch IP3 boundary exchange.
+    IP3 boundary exchange always uses the Fickian form with D_IP3.
     """
     radius: float = 0.5e-6      # m
     length: float = 25e-6       # m
     Ca0: float = 100e-9         # M
     Na0: float = 15e-3          # M
     K0: float = 130e-3          # M
-    Ca_soma: float = 100e-9     # M, fixed somatic concentration
-    gCa_soma: float = 0.001     # A/(m^2 V)
+    Ca_soma: float = 100e-9     # M, fixed boundary concentration
+    gCa_soma: float = 0.001     # A/(m^2 V), "nernst" form only
+    soma_exchange: str = "nernst"
+    D_Ca: float = 5e-11         # m^2/s, effective Ca2+ diffusion coefficient, "fick" form only
+    D_IP3: float = 2.8e-10      # m^2/s, same value as along the leaflets
 
 
 @dataclass(frozen=True)

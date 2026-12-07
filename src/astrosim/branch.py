@@ -66,7 +66,7 @@ def branch_ip3_step(IP3_prev, ip3_diff_from_leaflets, Ca, glu_spillover, branch:
     IP_3k = ip3p.v_3k * hill(Ca, ip3p.K_D, 4) * hill(IP3_prev, ip3p.K_3, 1)
     IP_deg_rate_main = -IP_5p - IP_3k
 
-    current_main_to_soma = ip3_diffusion_current(IP3_prev, ip3p.IP3_inf, branch.length) * proc_sa
+    current_main_to_soma = ip3_diffusion_current(IP3_prev, ip3p.IP3_inf, branch.length, D_ip3=branch.D_IP3) * proc_sa
 
     net_current_from_pscs = np.sum(ip3_diff_from_leaflets)  # A
     d_ip3_from_pscs = net_current_from_pscs / (c.F * proc_vol)
@@ -95,9 +95,14 @@ def process_step(
     proc_vol = proc_rad ** 2 * branch.length * np.pi * 1000.0  # L
     soma_sa = proc_rad ** 2 * np.pi
 
-    RT = c.RT_ROUNDED
-    E_Ca = (RT / (c.Z_CA * c.F)) * np.log(branch.Ca_soma / Ca_i)
-    ICa_soma = branch.gCa_soma * (-E_Ca) * soma_sa
+    if branch.soma_exchange == "fick":
+        flux = (branch.D_Ca / branch.length) * (Ca_i - branch.Ca_soma) * 1000.0  # mol/(m^2 s), out of the branch
+        ICa_soma = flux * c.Z_CA * c.F * soma_sa
+    elif branch.soma_exchange == "nernst":
+        E_Ca = (c.RT_ROUNDED / (c.Z_CA * c.F)) * np.log(branch.Ca_soma / Ca_i)
+        ICa_soma = branch.gCa_soma * (-E_Ca) * soma_sa
+    else:
+        raise ValueError(f"unknown soma_exchange {branch.soma_exchange!r}")
 
     J_er, IP3_unchanged, h_new = er_cicr_step(Ca_i, IP3, h, cicr, dt)
     # Ablation flags (default 1). IP3_diff_proc gates leaflet-to-branch IP3

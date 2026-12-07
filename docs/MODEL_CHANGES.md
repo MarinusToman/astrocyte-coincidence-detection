@@ -37,6 +37,25 @@ model's resting state (Ca2+ 100 nM, IP3 160 nM, h = 0.7338) is a fixed
 point of the ER equations; with 2 uM the branch drifts at about -120 nM/s
 before any input.
 
+## Branch boundary Ca2+ exchange (version 1.1.0)
+
+Both variants keep the boundary exchange of the original code (Eq. 4), a
+Nernst-driven conductance, J_s = g_Ca,soma (-E_Ca) A_b / (z F Vol_b), to an
+upstream compartment held at 100 nM. Near rest it is equivalent to
+Fickian diffusion over the branch length with an effective coefficient of
+about 17 um^2/s (rate constant 0.028 /s); at higher Ca2+ the logarithm
+makes it weaker than the linear form.
+
+Setting `branch.soma_exchange = "fick"` replaces it with Fickian diffusion,
+J_s = (D_Ca / L_b)([Ca2+]_s - [Ca2+]_b), with D_Ca = 50 um^2/s as along
+the leaflets: the same form as the branch IP3 boundary exchange. The
+condition sets `main_fick` and `boundary_ensemble_fick` repeat the main
+single runs and the boundary ensemble with this form, and
+`source_data/boundary_exchange_*.csv` compares the two.
+
+The branch IP3 diffusion coefficient is now an explicit parameter,
+`branch.D_IP3`, with the same value as along the leaflets (280 um^2/s).
+
 ## Changes that apply to both variants
 
 - **Staggered onsets.** Synapse j starts at stim_start + j x spacing. The

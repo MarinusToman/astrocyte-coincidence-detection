@@ -36,11 +36,19 @@ Z_95 = 1.96
 # --- ER flux and loop gain ---------------------------------------------------
 
 def _soma_slope_constant(params: Parameters) -> float:
-    """K such that d(J_s)/d[Ca] = -K / [Ca] (J_s in M/s)."""
+    """K such that d(J_s)/d[Ca] = -K / [Ca] for the Nernst form (J_s in M/s)."""
     b = params.branch
     area = np.pi * b.radius ** 2                   # m^2
     vol_L = np.pi * b.radius ** 2 * b.length * 1000.0  # L
     return b.gCa_soma * area * (c.RT_ROUNDED / (2 * c.F)) / (2 * c.F * vol_L)
+
+
+def soma_slope(ca, params: Parameters):
+    """d(J_s)/d[Ca]_b (1/s) for the selected boundary-exchange form."""
+    b = params.branch
+    if b.soma_exchange == "fick":
+        return -b.D_Ca / b.length ** 2 * np.ones_like(np.asarray(ca, dtype=float))
+    return -_soma_slope_constant(params) / ca
 
 
 def er_net_flux(ca, ip3, h, params: Parameters):
@@ -58,7 +66,7 @@ def loop_gain(ca, ip3, h, params: Parameters):
     ca = np.asarray(ca, dtype=float)
     dca = np.maximum(ca * 1e-6, 1e-15)
     slope = (er_net_flux(ca + dca, ip3, h, params) - er_net_flux(ca - dca, ip3, h, params)) / (2 * dca)
-    return slope - _soma_slope_constant(params) / ca
+    return slope + soma_slope(ca, params)
 
 
 def reconstruct_h(t, ca, ip3, params: Parameters, h0: float = None):

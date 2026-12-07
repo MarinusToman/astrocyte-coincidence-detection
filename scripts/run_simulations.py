@@ -13,6 +13,8 @@ Sets (default output folder):
     seed_ensemble       270 runs  (results_seedens)
     boundary_ensemble   180 runs  (results_boundary)
     leaflet_width       2 runs    (results_leaflet_width)
+    main_fick           17 runs   (results_fick)
+    boundary_ensemble_fick 180 runs (results_boundary_fick)
     all                 every set above
 
 Examples:
@@ -61,7 +63,7 @@ def build_jobs(set_names, data_root: Path, variant: str, quick: bool, only, skip
             if set_name in ("dt_convergence", "dt_convergence_sub"):
                 continue  # fine time steps are slow; not needed for a pipeline test
             conds = {k: quick_version(v) for k, v in conds.items()
-                     if set_name not in ("seed_ensemble", "boundary_ensemble") or v.seed < QUICK_SEEDS}
+                     if "ensemble" not in set_name or v.seed < QUICK_SEEDS}
         if skip_existing:
             conds = {k: v for k, v in conds.items() if not run_exists(out_dir, k)}
         jobs += [(cfg, out_dir) for cfg in conds.values()]

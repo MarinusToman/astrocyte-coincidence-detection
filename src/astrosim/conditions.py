@@ -10,6 +10,8 @@ Each function returns {name: Config}. The condition sets are:
     seed_ensemble       270 (Table 2, Figures 8 and 9)
     boundary_ensemble   180 (Table 2b)
     leaflet_width       2   (100 nm leaflet check, Section 3.5)
+    main_fick           17  (main runs with Fickian boundary exchange)
+    boundary_ensemble_fick 180 (boundary ensemble with Fickian boundary exchange)
 
 All sets use the CORRECTED parameters by default.
 """
@@ -257,6 +259,33 @@ def leaflet_width_conditions(variant: str = "corrected") -> Dict[str, Config]:
     }
 
 
+# --- Fickian boundary exchange ----------------------------------------------------
+#
+# The main single runs and the boundary ensemble repeated with Fickian
+# branch boundary exchange in place of Eq. 4 (see params.BranchGeometry).
+# Names carry the suffix "_fick".
+FICK_OVERRIDE = {"branch.soma_exchange": "fick"}
+FICK_SUFFIX = "_fick"
+
+
+def _with_fick(conds: Dict[str, Config]) -> Dict[str, Config]:
+    return {name + FICK_SUFFIX: replace(cfg, name=name + FICK_SUFFIX,
+                                        param_overrides={**cfg.param_overrides, **FICK_OVERRIDE})
+            for name, cfg in conds.items()}
+
+
+def main_fick_conditions(variant: str = "corrected") -> Dict[str, Config]:
+    return _with_fick(all_conditions(variant))
+
+
+def boundary_ensemble_fick_conditions(variant: str = "corrected") -> Dict[str, Config]:
+    return _with_fick(boundary_ensemble_conditions(variant))
+
+
+def boundary_ensemble_fick_name(freq: float, spacing: float, seed: int) -> str:
+    return boundary_ensemble_name(freq, spacing, seed) + FICK_SUFFIX
+
+
 # --- Registry ---------------------------------------------------------------------
 #
 # Set name -> (builder, default output directory).
@@ -269,6 +298,8 @@ CONDITION_SETS: Dict[str, Tuple[Callable[[str], Dict[str, Config]], str]] = {
     "seed_ensemble": (seed_ensemble_conditions, "results_seedens"),
     "boundary_ensemble": (boundary_ensemble_conditions, "results_boundary"),
     "leaflet_width": (leaflet_width_conditions, "results_leaflet_width"),
+    "main_fick": (main_fick_conditions, "results_fick"),
+    "boundary_ensemble_fick": (boundary_ensemble_fick_conditions, "results_boundary_fick"),
 }
 
 

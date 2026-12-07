@@ -102,6 +102,7 @@ python scripts/run_simulations.py --set dt_convergence dt_convergence_sub --work
 
 `--skip-existing` resumes an interrupted run. Sets: `main`, `ablation`,
 `sensitivity`, `dt_convergence`, `dt_convergence_sub`, `seed_ensemble`,
+`main_fick`, `boundary_ensemble_fick`,
 `boundary_ensemble`, `leaflet_width`, `all`.
 
 ### Runtime and memory
@@ -119,6 +120,8 @@ step. Runs are independent and run in parallel, one per worker.
 | dt_convergence_sub | 3 | 10 s at 10, 5 and 1 us | 2.2 |
 | seed_ensemble | 270 | 25 s | 113 |
 | boundary_ensemble | 180 | 15 s | 45 |
+| main_fick | 17 | as main | 4 |
+| boundary_ensemble_fick | 180 | 15 s | 45 |
 
 Peak memory per worker is about 0.25 GB for a 10 s run, 0.5 GB for a 25 s
 run and 0.6 GB for the 50-synapse and 1 us runs. Reduce `--workers` if
@@ -143,6 +146,7 @@ memory runs out.
 | Table 3 | sensitivity, main | all 10, baseline | `table3_sensitivity` |
 | Section 3.4, 3.5 | main, leaflet_width | all | `single_runs_cicr` |
 | Section 3.5 | dt_convergence, dt_convergence_sub | all | `dt_convergence` |
+| Section 3.5, Supplementary | main, main_fick, boundary_ensemble, boundary_ensemble_fick | all | `boundary_exchange_single_runs`, `boundary_exchange_ensemble`, `table2b_boundary_ensemble_fick` |
 
 Figures are written to `figures/<output>.png` and the data behind them to
 `source_data/<output>.csv`. Figures 1 and 2 are schematics.
