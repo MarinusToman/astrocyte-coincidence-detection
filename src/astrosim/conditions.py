@@ -4,14 +4,12 @@ Each function returns {name: Config}. The condition sets are:
 
     main                17 single runs (Figures 3-7; Section 3.4 single runs)
     ablation            4   (Table 1, Figure 10)
-    sensitivity         10  (Table 3, Figure 11)
+    sensitivity         12  (Table 3, Figure 11)
     dt_convergence      9   (time-step check, three conditions x three dt)
     dt_convergence_sub  3   (time-step check, sub-threshold condition)
     seed_ensemble       270 (Table 2, Figures 8 and 9)
     boundary_ensemble   180 (Table 2b)
     leaflet_width       2   (100 nm leaflet check, Section 3.5)
-    main_fick           17  (main runs with Fickian boundary exchange)
-    boundary_ensemble_fick 180 (boundary ensemble with Fickian boundary exchange)
 
 All sets use the CORRECTED parameters by default.
 """
@@ -155,6 +153,7 @@ SENSITIVITY_PARAMS: Dict[str, str] = {
     "leaflet_length": "leaflet.length",
     "cicr_c1": "cicr.c1",
     "glu_spillover_frac": "ip3.branch_glu_spillover_frac",
+    "branch_D_Ca": "branch.D_Ca",
 }
 SENSITIVITY_LABELS: Dict[str, str] = {
     "glu_spillover_frac": "Glutamate spillover fraction",
@@ -162,6 +161,7 @@ SENSITIVITY_LABELS: Dict[str, str] = {
     "leaflet_length": "Leaflet length",
     "leaflet_D_Ca": "Leaflet Ca2+ diffusion coefficient",
     "leaflet_D_IP3": "Leaflet IP3 diffusion coefficient",
+    "branch_D_Ca": "Branch Ca2+ diffusion coefficient",
 }
 SENSITIVITY_DELTAS = (-0.2, 0.2)
 
@@ -171,7 +171,7 @@ def sensitivity_name(label: str, delta: float) -> str:
 
 
 def sensitivity_conditions(variant: str = "corrected") -> Dict[str, Config]:
-    """10 conditions. The unperturbed reference is the main baseline."""
+    """12 conditions. The unperturbed reference is the main baseline."""
     params = get_variant(variant)
     base = _base(variant)
     conds: Dict[str, Config] = {}
@@ -259,33 +259,6 @@ def leaflet_width_conditions(variant: str = "corrected") -> Dict[str, Config]:
     }
 
 
-# --- Fickian boundary exchange ----------------------------------------------------
-#
-# The main single runs and the boundary ensemble repeated with Fickian
-# branch boundary exchange in place of Eq. 4 (see params.BranchGeometry).
-# Names carry the suffix "_fick".
-FICK_OVERRIDE = {"branch.soma_exchange": "fick"}
-FICK_SUFFIX = "_fick"
-
-
-def _with_fick(conds: Dict[str, Config]) -> Dict[str, Config]:
-    return {name + FICK_SUFFIX: replace(cfg, name=name + FICK_SUFFIX,
-                                        param_overrides={**cfg.param_overrides, **FICK_OVERRIDE})
-            for name, cfg in conds.items()}
-
-
-def main_fick_conditions(variant: str = "corrected") -> Dict[str, Config]:
-    return _with_fick(all_conditions(variant))
-
-
-def boundary_ensemble_fick_conditions(variant: str = "corrected") -> Dict[str, Config]:
-    return _with_fick(boundary_ensemble_conditions(variant))
-
-
-def boundary_ensemble_fick_name(freq: float, spacing: float, seed: int) -> str:
-    return boundary_ensemble_name(freq, spacing, seed) + FICK_SUFFIX
-
-
 # --- Registry ---------------------------------------------------------------------
 #
 # Set name -> (builder, default output directory).
@@ -298,8 +271,6 @@ CONDITION_SETS: Dict[str, Tuple[Callable[[str], Dict[str, Config]], str]] = {
     "seed_ensemble": (seed_ensemble_conditions, "results_seedens"),
     "boundary_ensemble": (boundary_ensemble_conditions, "results_boundary"),
     "leaflet_width": (leaflet_width_conditions, "results_leaflet_width"),
-    "main_fick": (main_fick_conditions, "results_fick"),
-    "boundary_ensemble_fick": (boundary_ensemble_fick_conditions, "results_boundary_fick"),
 }
 
 

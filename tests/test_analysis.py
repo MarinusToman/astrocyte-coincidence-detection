@@ -31,7 +31,6 @@ from astrosim.stimulus import (  # noqa: E402
 )
 
 REST = (100e-9, 160e-9, CORRECTED.cicr.h0)
-FICK = replace(CORRECTED, branch=replace(CORRECTED.branch, soma_exchange="fick"))
 
 
 # --- CICR criterion ------------------------------------------------------------
@@ -45,22 +44,23 @@ def test_er_flux_matches_model_update():
 
 def test_rest_is_stable_fixed_point():
     assert abs(er_net_flux(*REST, CORRECTED)) < 1e-11  # M/s
-    g_nernst = loop_gain(np.array([REST[0]]), REST[1], REST[2], CORRECTED)[0]
-    g_fick = loop_gain(np.array([REST[0]]), REST[1], REST[2], FICK)[0]
-    assert g_nernst == pytest.approx(-2.46, abs=0.02)
+    from astrosim.params import AS_CODED
+    g_fick = loop_gain(np.array([REST[0]]), REST[1], REST[2], CORRECTED)[0]
+    g_nernst = loop_gain(np.array([REST[0]]), REST[1], REST[2], replace(CORRECTED, branch=AS_CODED.branch))[0]
+    assert g_fick == pytest.approx(-2.51, abs=0.02)
     # the two boundary forms differ only in the boundary slope: -D/L^2 vs -0.028 /s
     assert g_nernst - g_fick == pytest.approx(0.08 - 0.0277, abs=1e-3)
 
 
 def test_boundary_exchange_forms():
-    """Both forms give zero flux at rest, both presets use Eq. 4, and the
-    Fickian flux is (D/L)(C - Cs)."""
+    """Both forms give zero flux at rest. CORRECTED uses the Fickian form,
+    AS_CODED the Nernst form, and the Fickian flux is (D/L)(C - Cs)."""
     from astrosim.branch import process_step
     from astrosim.params import AS_CODED
 
-    assert CORRECTED.branch.soma_exchange == "nernst" and AS_CODED.branch.soma_exchange == "nernst"
+    assert CORRECTED.branch.soma_exchange == "fick" and AS_CODED.branch.soma_exchange == "nernst"
     z = np.zeros(2)
-    for p in (CORRECTED, FICK):
+    for p in (CORRECTED, AS_CODED):
         flags = replace(p.flags, J_er=0)
         for ca in (100e-9, 300e-9):
             ca_new, _, _, i_density, *_ = process_step(ca, 15e-3, 130e-3, z, z, z, flags, p.cicr.h0, 160e-9,
@@ -68,16 +68,15 @@ def test_boundary_exchange_forms():
                                                        p.leaflet.cross_section_area)
             if ca == 100e-9:
                 assert i_density == 0.0 and ca_new == ca
-            elif p is FICK:
+            elif p is CORRECTED:
                 expected = -(p.branch.D_Ca / p.branch.length ** 2) * (ca - 100e-9) * 1e-5
                 assert ca_new - ca == pytest.approx(expected, rel=1e-9)
 
 
 def _isolated_branch(ip3_step_nm, dt=1e-4, T=6.0):
-    """Branch ER system with Eq. 4 boundary exchange, driven by an IP3 step
+    """Branch ER system with Fickian boundary exchange, driven by an IP3 step
     from 1 to 3 s."""
-    from astrosim.analysis import _soma_slope_constant
-    k = _soma_slope_constant(CORRECTED)
+    k = CORRECTED.branch.D_Ca / CORRECTED.branch.length ** 2  # 1/s
     n = int(T / dt)
     t = np.arange(n) * dt
     ip3 = np.where((t >= 1.0) & (t < 3.0), ip3_step_nm * 1e-9, 160e-9)
@@ -86,7 +85,7 @@ def _isolated_branch(ip3_step_nm, dt=1e-4, T=6.0):
     ca[0] = 100e-9
     for i in range(n - 1):
         J, _, h = er_cicr_step(ca[i], ip3[i], h, CORRECTED.cicr, dt)
-        ca[i + 1] = ca[i] + dt * (J + k * np.log(100e-9 / ca[i]))
+        ca[i + 1] = ca[i] + dt * (J + k * (100e-9 - ca[i]))
     return t, ca, ip3
 
 
@@ -160,9 +159,9 @@ def test_latency_is_averaged_over_all_runs():
 
 def test_condition_set_sizes():
     sizes = {name: len(builder("corrected")) for name, (builder, _) in CONDITION_SETS.items()}
-    assert sizes == {"main": 17, "ablation": 4, "sensitivity": 10, "dt_convergence": 9,
+    assert sizes == {"main": 17, "ablation": 4, "sensitivity": 12, "dt_convergence": 9,
                      "dt_convergence_sub": 3, "seed_ensemble": 270, "boundary_ensemble": 180,
-                     "leaflet_width": 2, "main_fick": 17, "boundary_ensemble_fick": 180}
+                     "leaflet_width": 2}
     assert len(all_conditions("as_coded")) == 17
 
 
@@ -208,15 +207,6 @@ def test_dt_convergence_sets_use_dt_invariant_stimulus():
     assert all(c.dt_invariant_stimulus for c in conds.values())
     assert all(c.dt_invariant_stimulus for c in CONDITION_SETS["dt_convergence_sub"][0]("corrected").values())
     assert not all_conditions()[BASELINE_NAME].dt_invariant_stimulus
-
-
-def test_fick_sets_differ_only_in_boundary_exchange():
-    main = CONDITION_SETS["main"][0]("corrected")
-    fick = CONDITION_SETS["main_fick"][0]("corrected")
-    for name, cfg in main.items():
-        f = fick[name + "_fick"]
-        assert f.resolve_parameters().branch.soma_exchange == "fick"
-        assert replace(f, name=name, param_overrides=cfg.param_overrides) == cfg
 
 
 def test_quick_version_is_short():

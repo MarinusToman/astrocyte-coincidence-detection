@@ -3,7 +3,7 @@
 The model was first implemented in MATLAB. This package is a Python port of
 that implementation. The `as_coded` parameter variant reproduces the
 original behaviour; the `corrected` variant, used for every result in the
-paper, differs in the three points below.
+paper, differs in the four points below.
 
 ## Differences between the two variants
 
@@ -12,6 +12,7 @@ paper, differs in the three points below.
 | IP3R inactivation rate constant a2 | 0.2e-6 1/(M s) | 2e5 1/(M s) |
 | Leaflet Ca2+ diffusion coefficient | 250 um^2/s | 50 um^2/s |
 | IP3 when ER release is switched off | held at 160 nM | dynamic |
+| Branch boundary Ca2+ exchange | Nernst-driven conductance | Fickian diffusion |
 
 **a2.** De Pitta et al. (2009) give a2 = 0.2 1/(uM s). Converting to molar
 units requires multiplying by 1e6; the original code divided by 1e6. With
@@ -29,6 +30,20 @@ step when ER release was switched off, which flattened the IP3 trace in the
 ER-off condition. In the corrected variant the ER flag removes only the ER
 flux.
 
+**Branch boundary Ca2+ exchange (version 1.1.0).** The branch exchanges
+Ca2+ with the upstream process, held at the resting concentration of
+100 nM. The original code used a Nernst-driven conductance,
+J_s = g_Ca,soma (-E_Ca) A_b / (z F Vol_b), a form for transport across a
+membrane, although the branch and the upstream process share continuous
+cytosol. The corrected variant uses Fickian diffusion over the branch
+length, J_s = (D_Ca / L_b)([Ca2+]_s - [Ca2+]_b) A_b / Vol_b, with
+D_Ca = 50 um^2/s as along the leaflets. This is the same form as the
+branch IP3 boundary exchange. Near rest it clears branch Ca2+ about three
+times faster (rate constant 0.08 /s against 0.028 /s), and the difference
+grows at higher Ca2+, where the logarithm weakens the Nernst form. The
+branch IP3 diffusion coefficient is an explicit parameter, `branch.D_IP3`,
+with the same value as along the leaflets (280 um^2/s).
+
 ## Parameter kept from the original code
 
 c0 = 2.68 uM, compared with 2 uM in De Pitta et al. (2009). c0 sets the
@@ -36,25 +51,6 @@ total Ca2+ pool relative to the resting concentration. With 2.68 uM the
 model's resting state (Ca2+ 100 nM, IP3 160 nM, h = 0.7338) is a fixed
 point of the ER equations; with 2 uM the branch drifts at about -120 nM/s
 before any input.
-
-## Branch boundary Ca2+ exchange (version 1.1.0)
-
-Both variants keep the boundary exchange of the original code (Eq. 4), a
-Nernst-driven conductance, J_s = g_Ca,soma (-E_Ca) A_b / (z F Vol_b), to an
-upstream compartment held at 100 nM. Near rest it is equivalent to
-Fickian diffusion over the branch length with an effective coefficient of
-about 17 um^2/s (rate constant 0.028 /s); at higher Ca2+ the logarithm
-makes it weaker than the linear form.
-
-Setting `branch.soma_exchange = "fick"` replaces it with Fickian diffusion,
-J_s = (D_Ca / L_b)([Ca2+]_s - [Ca2+]_b), with D_Ca = 50 um^2/s as along
-the leaflets: the same form as the branch IP3 boundary exchange. The
-condition sets `main_fick` and `boundary_ensemble_fick` repeat the main
-single runs and the boundary ensemble with this form, and
-`source_data/boundary_exchange_*.csv` compares the two.
-
-The branch IP3 diffusion coefficient is now an explicit parameter,
-`branch.D_IP3`, with the same value as along the leaflets (280 um^2/s).
 
 ## Changes that apply to both variants
 

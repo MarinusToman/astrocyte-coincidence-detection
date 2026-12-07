@@ -4,14 +4,10 @@ Two presets are provided:
 
 * ``CORRECTED`` (default): the model used for all results in the paper.
 * ``AS_CODED``: reproduces the original MATLAB implementation, including
-  three differences listed in docs/MODEL_CHANGES.md (the IP3R inactivation
-  rate a2, the leaflet Ca2+ diffusion coefficient and IP3 being held at
-  rest when ER release is switched off).
-
-Both presets use the Nernst form of the branch boundary exchange (Eq. 4).
-Setting ``branch.soma_exchange = "fick"`` selects the Fickian alternative,
-used as a robustness check (conditions.main_fick_conditions and
-conditions.boundary_ensemble_fick_conditions).
+  four differences listed in docs/MODEL_CHANGES.md (the IP3R inactivation
+  rate a2, the leaflet Ca2+ diffusion coefficient, IP3 being held at rest
+  when ER release is switched off, and the form of the branch boundary
+  Ca2+ exchange).
 
 All other values are identical in the two presets. Units are SI unless
 stated; concentrations are in M and volumes in L.
@@ -126,7 +122,7 @@ class BranchGeometry:
     K0: float = 130e-3          # M
     Ca_soma: float = 100e-9     # M, fixed boundary concentration
     gCa_soma: float = 0.001     # A/(m^2 V), "nernst" form only
-    soma_exchange: str = "nernst"
+    soma_exchange: str = "nernst"  # AS_CODED value; CORRECTED uses "fick"
     D_Ca: float = 5e-11         # m^2/s, effective Ca2+ diffusion coefficient, "fick" form only
     D_IP3: float = 2.8e-10      # m^2/s, same value as along the leaflets
 
@@ -251,6 +247,7 @@ CORRECTED = Parameters(
     variant="corrected",
     freeze_ip3_when_er_off=False,
     leaflet=replace(LeafletGeometry(), D_Ca=5e-11),  # 50 um^2/s
+    branch=replace(BranchGeometry(), soma_exchange="fick"),
     cicr=replace(CicrParams(), a2=2e5),
 )
 

@@ -7,14 +7,12 @@ into the set's results folder under --data-root.
 Sets (default output folder):
     main                17 runs   (results)
     ablation            4 runs    (results_ablation)
-    sensitivity         10 runs   (results_sensitivity)
+    sensitivity         12 runs   (results_sensitivity)
     dt_convergence      9 runs    (results_dtconv)
     dt_convergence_sub  3 runs    (results_dtconv_sub)
     seed_ensemble       270 runs  (results_seedens)
     boundary_ensemble   180 runs  (results_boundary)
     leaflet_width       2 runs    (results_leaflet_width)
-    main_fick           17 runs   (results_fick)
-    boundary_ensemble_fick 180 runs (results_boundary_fick)
     all                 every set above
 
 Examples:

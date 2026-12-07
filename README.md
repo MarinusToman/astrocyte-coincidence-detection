@@ -102,7 +102,6 @@ python scripts/run_simulations.py --set dt_convergence dt_convergence_sub --work
 
 `--skip-existing` resumes an interrupted run. Sets: `main`, `ablation`,
 `sensitivity`, `dt_convergence`, `dt_convergence_sub`, `seed_ensemble`,
-`main_fick`, `boundary_ensemble_fick`,
 `boundary_ensemble`, `leaflet_width`, `all`.
 
 ### Runtime and memory
@@ -114,14 +113,12 @@ step. Runs are independent and run in parallel, one per worker.
 |---|---|---|---|
 | main | 17 | 10 s (25 s for onset spacing) | 4 |
 | ablation | 4 | 10 s | 0.7 |
-| sensitivity | 10 | 10 s | 1.7 |
+| sensitivity | 12 | 10 s | 2 |
 | leaflet_width | 2 | 10 s | 0.3 |
 | dt_convergence | 9 | 10 s at 10, 5 and 1 us | 7 |
 | dt_convergence_sub | 3 | 10 s at 10, 5 and 1 us | 2.2 |
 | seed_ensemble | 270 | 25 s | 113 |
 | boundary_ensemble | 180 | 15 s | 45 |
-| main_fick | 17 | as main | 4 |
-| boundary_ensemble_fick | 180 | 15 s | 45 |
 
 Peak memory per worker is about 0.25 GB for a 10 s run, 0.5 GB for a 25 s
 run and 0.6 GB for the 50-synapse and 1 us runs. Reduce `--workers` if
@@ -139,14 +136,13 @@ memory runs out.
 | Figure 8 | seed_ensemble | 10 Hz, 0.5/1.0/2.0 s spacing, 30 seeds | `figure8_onset_spacing_traces` |
 | Figure 9 | seed_ensemble | as Figure 8 | `figure9_onset_spacing_summary` |
 | Figure 10 | ablation | all 4 | `figure10_ablation` |
-| Figure 11 | sensitivity, main | all 10, baseline | `figure11_sensitivity` |
+| Figure 11 | sensitivity, main | all 12, baseline | `figure11_sensitivity` |
 | Table 1 | ablation | all 4 | `table1_ablation` |
 | Table 2 | seed_ensemble | all 270 | `table2_seed_ensemble` |
 | Table 2b | boundary_ensemble | all 180 | `table2b_boundary_ensemble` |
-| Table 3 | sensitivity, main | all 10, baseline | `table3_sensitivity` |
+| Table 3 | sensitivity, main | all 12, baseline | `table3_sensitivity` |
 | Section 3.4, 3.5 | main, leaflet_width | all | `single_runs_cicr` |
 | Section 3.5 | dt_convergence, dt_convergence_sub | all | `dt_convergence` |
-| Section 3.5, Supplementary | main, main_fick, boundary_ensemble, boundary_ensemble_fick | all | `boundary_exchange_single_runs`, `boundary_exchange_ensemble`, `table2b_boundary_ensemble_fick` |
 
 Figures are written to `figures/<output>.png` and the data behind them to
 `source_data/<output>.csv`. Figures 1 and 2 are schematics.
