@@ -1,6 +1,7 @@
 parameter,percent_change_minus20,percent_change_plus20
-Glutamate spillover fraction,-28.9326,21.6561
-ER volume ratio (c1),1.99266,-1.97343
-Leaflet length,-0.010373,0.00914862
-Leaflet Ca2+ diffusion coefficient,0.00657922,-0.00656042
-Leaflet IP3 diffusion coefficient,0.0047047,-0.00196391
+Glutamate spillover fraction,-30.1308,22.7789
+ER volume ratio (c1),2.02014,-1.99919
+Branch Ca2+ diffusion coefficient,1.38562,-1.36966
+Leaflet length,-0.00983847,0.00895504
+Leaflet IP3 diffusion coefficient,0.00556681,-0.00265359
+Leaflet Ca2+ diffusion coefficient,0.00548357,-0.00548694
